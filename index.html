@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,14 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow | Project Management</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        #task-list.board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+        .board-column {
+            background: rgba(128, 128, 128, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .board-column h3 {
+            margin-top: 0;
+        }
+        #notification-panel {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 12px;
+            background: rgba(128, 128, 128, 0.1);
+        }
+        .notification-item {
+            margin: 6px 0;
+        }
+        .notification-item.unread {
+            font-weight: bold;
+        }
+        .member-box {
+            margin-top: 8px;
+        }
+        @media (max-width: 800px) {
+            #task-list.board {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 
     <div class="auth-container">
         <div class="auth-card">
 
-            <div class="logo">✦ TaskFlow</div>
+            <div class="logo">&#10022; TaskFlow</div>
             <p class="tagline">Plan smarter. Work better. Achieve more.</p>
 
             <div class="auth-tabs">
@@ -59,9 +93,10 @@
 <div class="dashboard hidden" id="dashboard">
 
     <header class="dashboard-header">
-        <div class="logo">✦ TaskFlow</div>
+        <div class="logo">&#10022; TaskFlow</div>
         <div class="user-info">
             <span id="welcome-user">Welcome!</span>
+            <button id="notif-btn" onclick="toggleNotifications()">Notifications (<span id="notif-count">0</span>)</button>
             <button id="logout-btn" onclick="logout()">Logout</button>
         </div>
     </header>
@@ -71,6 +106,13 @@
         <div class="welcome-section">
             <h1>Project Dashboard</h1>
             <p>Manage your projects and track your team's progress.</p>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div id="notification-panel" class="hidden">
+            <h3>Notifications</h3>
+            <div id="notification-list"></div>
+            <button onclick="markAllRead()">Mark all as read</button>
         </div>
 
         <div class="stats-container">
@@ -103,6 +145,7 @@
                 + Create New Project
             </button>
             <div id="project-list"></div>
+
 <div class="tasks-section">
     <h2>My Tasks</h2>
 
@@ -119,9 +162,9 @@
     </select>
 
     <select id="update-task-status">
-        <option value="Pending">Pending</option>
+        <option value="To Do">To Do</option>
         <option value="In Progress">In Progress</option>
-        <option value="Completed">Completed</option>
+        <option value="Done">Done</option>
     </select>
 
     <button onclick="updateTaskStatus()">
@@ -144,8 +187,13 @@
               placeholder="Enter task description"></textarea>
 
     <label>Select Project</label>
-    <select id="task-project">
+    <select id="task-project" onchange="loadAssignees()">
         <option value="">Select a project</option>
+    </select>
+
+    <label>Assign To</label>
+    <select id="task-assignee">
+        <option value="">Not assigned</option>
     </select>
 
     <label>Due Date</label>
